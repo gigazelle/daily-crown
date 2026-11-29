@@ -1,0 +1,33 @@
+{
+  "name": "daily-crown",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Discord bot that summarizes daily puzzle results and crowns the day's winners. Runs on Cloudflare Workers.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "check": "npm run typecheck && npm test",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "types": "wrangler types --strict-vars=false",
+    "db:migrate:local": "wrangler d1 migrations apply daily-crown --local",
+    "db:migrate:remote": "wrangler d1 migrations apply daily-crown --remote",
+    "register": "tsx scripts/register-commands.ts",
+    "gateway-once": "tsx scripts/gateway-identify-once.ts",
+    "inspect": "tsx scripts/inspect.ts",
+    "smoke": "tsx scripts/smoke.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.0",
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "discord-api-types": "^0.38.60",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0",
+    "ws": "^8.23.1"
+  }
+}

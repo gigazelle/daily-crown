@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "daily-crown",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "observability": { "enabled": true },
+
+  // One cron for everything: polls channels and dispatches any summaries that are due.
+  // Workers Free allows 5 cron triggers per account; per-game reset times live in D1.
+  "triggers": { "crons": ["*/15 * * * *"] },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "daily-crown",
+      // From `npx wrangler d1 create daily-crown` (see `npx wrangler d1 list`).
+      "database_id": "73873e98-49e6-4cf3-ad62-a21703098c97",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "daily-crown-jobs" }],
+    "consumers": [
+      {
+        "queue": "daily-crown-jobs",
+        // One message per invocation, so every job gets its own CPU/subrequest budget.
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_retries": 3
+      }
+    ]
+  },
+
+  // Non-secret config. DISCORD_BOT_TOKEN is a secret: `npx wrangler secret put DISCORD_BOT_TOKEN`.
+  "vars": {
+    "DISCORD_APPLICATION_ID": "1576368908737319105",
+    "DISCORD_PUBLIC_KEY": "ee0c2cbcef5767f82d872c1404954e6d1c7e68272419cefe2ebfd77f21e2ec69"
+  }
+}
